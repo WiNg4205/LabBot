@@ -8,7 +8,10 @@ const useAvatars = () => useContext(AvatarsContext)
 
 const AvatarsProvider = ({ children }) => {
   const userId = localStorage.getItem('discord_user_id')
-  const { data: avatarsData } = useSWR(`../api/avatars?user_id=${userId}`, fetcher)
+  const { data: avatarsData } = useSWR(
+    userId ? `/api/avatars?user_id=${encodeURIComponent(userId)}` : null,
+    fetcher
+  )
   const [avatars, setAvatars] = useState([])
 
   useEffect(() => {

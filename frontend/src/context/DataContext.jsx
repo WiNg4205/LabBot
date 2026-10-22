@@ -8,7 +8,10 @@ const useData = () => useContext(DataContext)
 
 const DataProvider = ({ children }) => {
   const userId = localStorage.getItem('discord_user_id')
-  const { data } = useSWR(`../api/data?user_id=${userId}`, fetcher)
+  const { data } = useSWR(
+    userId ? `/api/data?user_id=${encodeURIComponent(userId)}` : null,
+    fetcher
+  )
 
   return (
     <DataContext.Provider value={data}>
