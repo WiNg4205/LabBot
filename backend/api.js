@@ -57,23 +57,22 @@ class ApiHandler {
       const res = await fetch(urls.word)
       const data = await res.json()
       const word = data[0].charAt(0).toUpperCase() + data[0].slice(1)
-      
       const dictRes = await fetch(`https://api.dictionaryapi.dev/api/v2/entries/en/${word}`)
       const dictData = await dictRes.json()
-      
+
       // Check if the dictionary API returned valid data
       if (!dictData || !Array.isArray(dictData) || dictData.length === 0) {
         return `**Word:** ${word}\n**Definition:** Sorry, no definition found for this word.`
       }
-      
+
       const meanings = dictData[0].meanings
       if (!meanings || meanings.length === 0 || !meanings[0].definitions || meanings[0].definitions.length === 0) {
         return `**Word:** ${word}\n**Definition:** Sorry, no definition found for this word.`
       }
-      
+
       const definition = meanings[0].definitions[0].definition
       const example = meanings[0].definitions[0].example || 'No example available'
-      
+
       return `**Word:** ${word}\n**Definition:** ${definition}\n**Example:** ${example}`
     } catch (error) {
       console.error('Error fetching word:', error)
