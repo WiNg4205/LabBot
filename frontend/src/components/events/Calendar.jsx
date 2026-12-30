@@ -1,13 +1,26 @@
+import { useState } from "react"
 import { DayPicker, getDefaultClassNames } from "react-day-picker"
-import { startOfMonth } from "date-fns"
+import { isSameMonth, startOfMonth } from "date-fns"
 import "./Calendar.css"
 
 
 const Calendar = ({ dates, selectedDate, setSelectedDate }) => {
   const defaultClassNames = getDefaultClassNames()
 
-  const prevDate = () => setSelectedDate(d => dates[Math.min(dates.indexOf(d) + 1, dates.length - 1)]);
-  const nextDate = () => setSelectedDate(d => dates[Math.max(dates.indexOf(d) - 1, 0)]);
+  const [slideClass, setSlideClass] = useState("")
+  const month = startOfMonth(selectedDate)
+
+  // dates are ordered newest first
+  const goTo = (index, slide) => {
+    const date = dates[index]
+    if (!date) return
+    // Only change the class with the month, otherwise the animation would replay within the same month
+    if (!isSameMonth(date, selectedDate)) setSlideClass(slide)
+    setSelectedDate(date)
+  }
+
+  const prevDate = () => goTo(dates.indexOf(selectedDate) + 1, "calendar-slide-prev")
+  const nextDate = () => goTo(dates.indexOf(selectedDate) - 1, "calendar-slide-next")
 
   return (
     <div className="flex justify-center items-center gap-0 md:gap-4 md:h-120">
@@ -18,12 +31,12 @@ const Calendar = ({ dates, selectedDate, setSelectedDate }) => {
       </button>
 
       <DayPicker
-        animate 
+        key={month.getTime()} // Remount on month change so the animation always restarts
         mode="single"
-        month={startOfMonth(selectedDate)}
+        month={month}
         selected={selectedDate}
         onSelect={(d) => d && dates.includes(d) && setSelectedDate(d)}
-        className="custom-animate"
+        className={`custom-animate ${slideClass}`}
         classNames={{
           selected: "bg-fuchsia-500 text-zinc-200 rounded-full",
           month_caption: "flex justify-center items-center h-12 font-extrabold text-xl md:text-3xl md:mb-6 text-fuchsia-400",

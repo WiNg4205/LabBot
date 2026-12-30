@@ -462,3 +462,31 @@
   animation: rdp-fade_out var(--rdp-animation_duration)
     var(--rdp-animation_timing) forwards;
 }
+
+/* Events page month change: only the new month is animated, the old one is removed immediately. */
+@keyframes calendar-slide {
+  from {
+    transform: translateX(var(--calendar-slide-from));
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.calendar-slide-next {
+  --calendar-slide-from: 100%;
+}
+
+.calendar-slide-prev {
+  --calendar-slide-from: -100%;
+}
+
+.calendar-slide-next .rdp-month,
+.calendar-slide-prev .rdp-month {
+  overflow: hidden;
+}
+
+.calendar-slide-next .rdp-weeks,
+.calendar-slide-prev .rdp-weeks {
+  animation: calendar-slide var(--rdp-animation_duration) var(--rdp-animation_timing);
+}
