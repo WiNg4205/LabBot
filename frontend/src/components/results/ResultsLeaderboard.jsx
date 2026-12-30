@@ -1,28 +1,17 @@
 import { useAvatars } from "../../context/AvatarsContext"
 import { useData } from "../../context/DataContext"
-import { useState, useEffect } from "react" 
 
 const ResultsLeaderboard = ({ gameType }) => {
   const getAvatars = useAvatars() || []
   const data = useData()
-  const getWinrates = data?.resultHistory
-  const [winrates, setWinrates] = useState([])
-  
-  useEffect(() => {
-    if (!getWinrates || getWinrates?.length < 0) return
-
-    if (gameType === 'all') {
-      setWinrates(getWinrates['total'].at(-1).sort((a, b) => b.winRate - a.winRate))
-    } else {
-      setWinrates(getWinrates[gameType].at(-1).sort((a, b) => b.winRate - a.winRate))
-    }
-
-  }, [gameType, getWinrates])
+  const loading = !data || getAvatars.length <= 0
+  const history = data?.resultHistory[gameType === "all" ? "total" : gameType]
+  const winrates = [...(history?.at(-1) ?? [])].sort((a, b) => b.winRate - a.winRate)
 
   return (
     <div className="flex flex-col">
       <h2 className="text-xl font-extrabold my-4">LEADERBOARD</h2>
-        {getAvatars.length <= 0 ? (
+        {loading ? (
           <div className="flex flex-col bg-zinc-900 gap-[2px]">
             {Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="flex justify-between items-center rounded-md animate-pulse bg-zinc-800 h-[54px]">

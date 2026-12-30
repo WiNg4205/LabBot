@@ -1,11 +1,14 @@
 import { useAvatars } from "../../context/AvatarsContext"
+import { useData } from "../../context/DataContext"
 import ResultsDropdown from "./ResultsDropdown"
 import ResultsStats from "./ResultsStats"
 import { useState } from "react"
 import BottomArrow from "../../assets/bottom-arrow.svg"
 
 const ResultsData = ({ games, numGames, setNumGames, hide, setHide }) => {
+  const data = useData()
   const getAvatars = useAvatars() || []
+  const loading = !data || getAvatars.length <= 0
   const [selectedGame, setSelectedGame] = useState(null)
 
   const handleShowMore = () => {
@@ -19,7 +22,7 @@ const ResultsData = ({ games, numGames, setNumGames, hide, setHide }) => {
   return (
     <div className="flex flex-col w-full md:w-[55%] box-border">
       <h2 className="text-xl font-extrabold my-4">RECENT GAMES</h2>
-      {getAvatars.length <= 0 ? (
+      {loading ? (
         Array.from({ length: 20 }).map((_, i) => (
           <div key={i} className="flex justify-between animate-pulse mb-1 rounded-md min-h-24 max-h-24 bg-zinc-800">
             <div className="flex justify-start">
@@ -71,7 +74,7 @@ const ResultsData = ({ games, numGames, setNumGames, hide, setHide }) => {
           )
         )
       )}
-      <div className={`flex justify-center items-center bg-zinc-800 rounded-md py-3 border-[0.5px] border-[#424254] cursor-pointer mb-1 hover:bg-[#2f2f33] ${hide ? "hidden" : "block"}`} onClick={handleShowMore}>
+      <div className={`flex justify-center items-center bg-zinc-800 rounded-md py-3 border-[0.5px] border-[#424254] cursor-pointer mb-1 hover:bg-[#2f2f33] ${hide || loading ? "hidden" : "block"}`} onClick={handleShowMore}>
         <span className="text-sm text-slate-100" >Show more</span>
       </div>
     </div>

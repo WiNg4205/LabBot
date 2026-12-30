@@ -1,29 +1,18 @@
 import { useData } from "../../context/DataContext"
 import { useAvatars } from "../../context/AvatarsContext"
-import { useState, useEffect } from "react"
 
 const ResultsStreak = ({ selected }) => {
   const data = useData()
-  const getStreaks = data?.streaks
-  const streaks = getStreaks ? getStreaks[selected] : null
-  const [arrayStreaks, setArrayStreaks] = useState([])
   const getAvatars = useAvatars() || []
- 
-  useEffect(() => {
-    if (!streaks) {
-      setArrayStreaks([])
-      return
-    }
-
-    setArrayStreaks(Object.entries(streaks)
-      .map(([name, streak]) => ({ name, streak }))
-      .sort((a, b) => b.streak - a.streak))
-  }, [streaks])
+  const loading = !data || getAvatars.length <= 0
+  const arrayStreaks = Object.entries(data?.streaks[selected] ?? {})
+    .map(([name, streak]) => ({ name, streak }))
+    .sort((a, b) => b.streak - a.streak)
 
   return (
     <div className="flex flex-col">
       <h2 className="text-xl font-extrabold my-4">STREAKS</h2>
-      {getAvatars.length <= 0 ? (
+      {loading ? (
         <div className="flex">
           {Array.from({ length: 3 }).map((_, i) => (
             <div key={i} className="flex p-4 items-center bg-zinc-800 rounded-md w-full">
