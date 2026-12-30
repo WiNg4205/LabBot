@@ -1,10 +1,7 @@
-import { useEffect, useState } from "react"
 import { useData } from "../../context/DataContext"
 import EventGames from "./EventGames"
 
 const EventData = ({ selectedOuting, outingNumber }) => {
-  const [games, setGames] = useState([])
-  const [loaded, setLoaded] = useState(false)
   const data = useData()
   const getGames = data.games
 
@@ -17,15 +14,10 @@ const EventData = ({ selectedOuting, outingNumber }) => {
     return `${hour}:${minute} ${ampm}`;
   }
 
-  useEffect(() => {
-    setGames(selectedOuting.games
-      .map(id => getGames.find(g => g._id === id))
-      .filter(Boolean)
-    )
-    setLoaded(true)
-  }, [getGames, selectedOuting])
-  
-  if (!loaded) return
+  const games = selectedOuting.games
+    .map(id => getGames.find(g => g._id === id))
+    .filter(Boolean)
+
   return (
     <div className="flex flex-col w-[95%] mx-auto bg-zinc-800 rounded-xl border border-zinc-700 mb-2 px-6 sm:w-108 md:mb-0 py-4 md:px-12">
       <div className="flex flex-col h-48">

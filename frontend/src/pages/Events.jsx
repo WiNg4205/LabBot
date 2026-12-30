@@ -1,50 +1,23 @@
 import Calendar from "../components/events/Calendar"
 import EventData from "../components/events/EventData"
 import { useData } from "../context/DataContext"
-import { useState, useEffect } from "react"
+import { useMemo, useState } from "react"
 
 const Events = () => {
   const data = useData()
-  const getOutings = data?.outings
-  const getGames = data?.games
-  
-  const [dates, setDates] = useState([])
-  const [selectedDate, setSelectedDate] = useState(new Date())
-  const [selectedOuting, setSelectedOuting] = useState(null)
-  const [outingNumber, setOutingNumber] = useState(0)
+  const outings = data?.outings
+  const [pickedDate, setPickedDate] = useState(null)
 
-  useEffect(() => { // Initial data setup
-    if (!getOutings?.length || !getGames.length) return
-    
-    const outingDates = getOutings.map(o => new Date(o.date)).reverse()
-    setDates(outingDates)
-    setSelectedDate(outingDates[0])
-    const outing = getOutings.find(o =>
-      new Date(o.date).toDateString() === outingDates[0].toDateString()
-    )
-    const index = getOutings.findIndex(o =>
-      new Date(o.date).toDateString() === outingDates[0].toDateString()
-    )
-    setOutingNumber(index + 1)
-    setSelectedOuting(outing)
-    
-    sessionStorage.setItem('selectedOuting', JSON.stringify(outing))
-  }, [getOutings, getGames])
+  // Newest first
+  const dates = useMemo(() => (outings ?? []).map(o => new Date(o.date)).reverse(), [outings])
 
+  // Derived during render so the calendar and event details appear together on load
+  const pickedIndex = dates.findIndex(d => d.getTime() === pickedDate?.getTime())
+  const selectedIndex = Math.max(pickedIndex, 0) // Default to the latest outing
+  const selectedDate = dates[selectedIndex]
+  const outingNumber = dates.length - selectedIndex
+  const selectedOuting = outings?.[outingNumber - 1]
 
-  useEffect(() => {
-    if (!getOutings?.length || !selectedDate) return
-    
-    const outing = getOutings.find(o =>
-      new Date(o.date).toDateString() === selectedDate.toDateString()
-    )
-    const index = getOutings.findIndex(o =>
-      new Date(o.date).toDateString() === selectedDate.toDateString()
-    )
-    setOutingNumber(index + 1)
-    setSelectedOuting(outing)       
-  }, [selectedDate, getOutings])
- 
   return (
     <div>
       {!data ? (
@@ -55,7 +28,7 @@ const Events = () => {
         <div className="flex flex-col items-center justify-center w-full gap-12 mt-[5vh] xl:flex-row xl:gap-24 xl:mt-[10vh]">
           {selectedOuting && (
             <>
-              <Calendar dates={dates} selectedDate={selectedDate} setSelectedDate={setSelectedDate} />
+              <Calendar dates={dates} selectedDate={selectedDate} setSelectedDate={setPickedDate} />
               <EventData selectedOuting={selectedOuting} outingNumber={outingNumber} />
             </>
           )}
